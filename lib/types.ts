@@ -39,6 +39,7 @@ export interface EphemeralSession {
   clientId: string;
   gender: Gender;
   preference: Preference;
+  campusVerified: boolean;
 }
 
 export type NonMatchedStatus = "waiting" | "already_matched" | "retry";

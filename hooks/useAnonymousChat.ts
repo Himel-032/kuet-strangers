@@ -57,6 +57,7 @@ const SERVER_SESSION_SNAPSHOT: EphemeralSession = {
   clientId: "",
   gender: "unspecified",
   preference: "any",
+  campusVerified: false,
 };
 
 let cachedSessionSnapshot: EphemeralSession | null = null;
@@ -74,6 +75,7 @@ function readOrInitSessionFromStorage(): EphemeralSession {
   let clientId = "";
   let gender: Gender = "unspecified";
   let preference: Preference = "any";
+  let campusVerified = false;
 
   try {
     const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -91,6 +93,9 @@ function readOrInitSessionFromStorage(): EphemeralSession {
       if (prefCheck.success) {
         preference = prefCheck.data;
       }
+      if (typeof parsed.campusVerified === "boolean") {
+        campusVerified = parsed.campusVerified;
+      }
     }
   } catch {
     // Ignore corrupted sessionStorage entries and regenerate cleanly
@@ -104,6 +109,7 @@ function readOrInitSessionFromStorage(): EphemeralSession {
     clientId,
     gender,
     preference,
+    campusVerified,
   };
 
   cachedSessionSnapshot = nextSnapshot;
@@ -121,16 +127,23 @@ function readOrInitSessionFromStorage(): EphemeralSession {
 }
 
 function updateSessionStore(
-  patch: Partial<Pick<EphemeralSession, "gender" | "preference">>
+  patch: Partial<
+    Pick<EphemeralSession, "gender" | "preference" | "campusVerified">
+  >
 ): EphemeralSession {
   const current = readOrInitSessionFromStorage();
   const nextGender = patch.gender !== undefined ? patch.gender : current.gender;
   const nextPreference =
     patch.preference !== undefined ? patch.preference : current.preference;
+  const nextVerified =
+    patch.campusVerified !== undefined
+      ? patch.campusVerified
+      : current.campusVerified;
 
   if (
     current.gender === nextGender &&
-    current.preference === nextPreference
+    current.preference === nextPreference &&
+    current.campusVerified === nextVerified
   ) {
     return current;
   }
@@ -139,6 +152,7 @@ function updateSessionStore(
     clientId: current.clientId || generateUuidV4(),
     gender: nextGender,
     preference: nextPreference,
+    campusVerified: nextVerified,
   };
 
   cachedSessionSnapshot = updated;
@@ -203,6 +217,7 @@ export interface UseAnonymousChatResult {
   clientId: string;
   gender: Gender;
   preference: Preference;
+  campusVerified: boolean;
   partnerId: string | null;
   partnerGender: Gender | null;
   roomId: string | null;
@@ -215,6 +230,7 @@ export interface UseAnonymousChatResult {
   errorMessage: string | null;
   setGender: (gender: Gender) => void;
   setPreference: (preference: Preference) => void;
+  markCampusVerified: () => void;
   startChat: () => void;
   requestNext: () => void;
   forceNextChat: () => void;
@@ -760,6 +776,9 @@ export function useAnonymousChat(): UseAnonymousChatResult {
       sendRoomLeave?: boolean;
     }) => {
       const currentSession = readOrInitSessionFromStorage();
+      if (!currentSession.campusVerified) {
+        return;
+      }
       const selfGender: Gender = currentSession.gender || "unspecified";
       const selfClientId = currentSession.clientId;
       const effectivePreference =
@@ -1080,6 +1099,10 @@ export function useAnonymousChat(): UseAnonymousChatResult {
     updateSessionStore({ preference });
   }, []);
 
+  const markCampusVerified = useCallback(() => {
+    updateSessionStore({ campusVerified: true });
+  }, []);
+
   const startChat = useCallback(() => {
     void beginMatchmaking({ resetSilentRetries: true });
   }, [beginMatchmaking]);
@@ -1368,6 +1391,7 @@ export function useAnonymousChat(): UseAnonymousChatResult {
     clientId: session.clientId,
     gender: session.gender,
     preference: session.preference,
+    campusVerified: session.campusVerified,
     partnerId,
     partnerGender,
     roomId,
@@ -1380,6 +1404,7 @@ export function useAnonymousChat(): UseAnonymousChatResult {
     errorMessage,
     setGender,
     setPreference,
+    markCampusVerified,
     startChat,
     requestNext,
     forceNextChat,

@@ -22,11 +22,14 @@ export function ChatApp({ serverConfigured, missingKeys }: ChatAppProps) {
   if (chat.status === "idle") {
     return (
       <LandingView
+        clientId={chat.clientId}
         gender={chat.gender}
         preference={chat.preference}
+        campusVerified={chat.campusVerified}
         isOnline={chat.isOnline}
         onSelectGender={chat.setGender}
         onSelectPreference={chat.setPreference}
+        onMarkCampusVerified={chat.markCampusVerified}
         onStartChat={chat.startChat}
       />
     );

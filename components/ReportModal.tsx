@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Flag, Loader2, X } from "lucide-react";
+import { CheckCircle2, Loader2, X } from "lucide-react";
 import { CHAT_LIMITS } from "@/lib/config";
 import type { ReportReason, ReportTranscriptEntry } from "@/lib/types";
 
@@ -16,11 +16,11 @@ interface ReportModalProps {
 }
 
 const REPORT_REASONS: Array<{ value: ReportReason; label: string }> = [
-  { value: "harassment", label: "Harassment or abusive behavior" },
+  { value: "harassment", label: "Harassment or abusive language" },
   { value: "explicit", label: "Unwanted explicit content" },
-  { value: "doxxing", label: "Sharing personal info (doxxing)" },
-  { value: "spam", label: "Spam, bots, or solicitation" },
-  { value: "other", label: "Other community violation" },
+  { value: "doxxing", label: "Sharing personal details (doxxing)" },
+  { value: "spam", label: "Spam, bots, or promotion" },
+  { value: "other", label: "Something else" },
 ];
 
 export function ReportModal({
@@ -97,7 +97,7 @@ export function ReportModal({
         };
         setErrorMsg(
           body.error ??
-            `Please wait ${CHAT_LIMITS.reportCooldownSeconds} seconds before submitting another report.`
+            `Please wait ${CHAT_LIMITS.reportCooldownSeconds} seconds before sending another report.`
         );
         return;
       }
@@ -124,7 +124,7 @@ export function ReportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#12241B]/35 backdrop-blur-xs p-4"
       onClick={resetAndClose}
     >
       <div
@@ -132,43 +132,38 @@ export function ReportModal({
         aria-modal="true"
         aria-labelledby="report-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0F172A] p-5 sm:p-6 text-slate-100 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-[#E1E5DA] bg-white p-6 text-[#12241B] shadow-[0_12px_40px_rgba(10,62,40,0.14)]"
       >
         <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300">
-              <Flag className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <h2
-              id="report-modal-title"
-              className="text-base font-semibold text-slate-50"
-            >
-              Report Stranger
-            </h2>
-          </div>
+          <h2
+            id="report-modal-title"
+            className="font-serif text-xl font-semibold text-[#12241B]"
+          >
+            Report this chat
+          </h2>
 
           <button
             type="button"
             onClick={resetAndClose}
             disabled={submitting}
             aria-label="Close report dialog"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+            className="rounded-lg p-1.5 text-[#52645B] hover:bg-[#F2F4EE] hover:text-[#12241B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {submitted ? (
-          <div className="py-3 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+          <div className="py-2 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#E2F4EA] text-[#0C5234]">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-semibold text-slate-100">
-              Report Submitted
+            <h3 className="font-serif text-lg font-semibold text-[#12241B]">
+              Thanks for letting us know
             </h3>
-            <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">
-              Thank you for helping keep the campus chat safe. You can leave
-              this conversation immediately or return to the screen.
+            <p className="mt-1.5 text-xs text-[#52645B] leading-relaxed">
+              Your report has been logged. You can jump straight into a new
+              conversation or close this window.
             </p>
             <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
               <button
@@ -177,14 +172,14 @@ export function ReportModal({
                   resetAndClose();
                   onLeaveAfterReport();
                 }}
-                className="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                className="flex-1 rounded-xl bg-[#0C5234] hover:bg-[#083C26] px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
               >
-                Find New Stranger
+                Find someone new
               </button>
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="rounded-xl border border-slate-700 bg-slate-800/70 hover:bg-slate-800 px-4 py-2.5 text-xs font-medium text-slate-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                className="rounded-xl border border-[#E1E5DA] bg-[#F7F8F3] hover:bg-[#EFEFE8] px-4 py-2.5 text-xs font-medium text-[#12241B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
               >
                 Close
               </button>
@@ -193,8 +188,8 @@ export function ReportModal({
         ) : (
           <form onSubmit={handleSubmit}>
             <fieldset className="space-y-2">
-              <legend className="text-xs font-medium text-slate-300 mb-2">
-                Select a reason
+              <legend className="text-xs font-medium text-[#52645B] mb-2">
+                What went wrong?
               </legend>
               {REPORT_REASONS.map((item) => {
                 const selected = reason === item.value;
@@ -203,8 +198,8 @@ export function ReportModal({
                     key={item.value}
                     className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
                       selected
-                        ? "border-rose-400/50 bg-rose-500/10 text-rose-100"
-                        : "border-slate-800 bg-[#0B1020]/60 text-slate-300 hover:border-slate-700"
+                        ? "border-[#0C5234] bg-[#F2F8F4] text-[#0C5234]"
+                        : "border-[#E1E5DA] bg-white text-[#12241B] hover:bg-[#FAFAF6]"
                     }`}
                   >
                     <input
@@ -213,7 +208,7 @@ export function ReportModal({
                       value={item.value}
                       checked={selected}
                       onChange={() => setReason(item.value)}
-                      className="accent-rose-500"
+                      className="accent-[#0C5234]"
                     />
                     <span>{item.label}</span>
                   </label>
@@ -225,11 +220,11 @@ export function ReportModal({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="report-details"
-                  className="text-xs font-medium text-slate-300"
+                  className="text-xs font-medium text-[#12241B]"
                 >
-                  Additional context (optional)
+                  Short note (optional)
                 </label>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-[#52645B]">
                   {details.length}/{CHAT_LIMITS.maxReportDetailsLength}
                 </span>
               </div>
@@ -239,25 +234,23 @@ export function ReportModal({
                 maxLength={CHAT_LIMITS.maxReportDetailsLength}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                placeholder="Briefly describe what happened..."
-                className="w-full resize-none rounded-xl border border-slate-800 bg-[#0B1020] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400/60 focus:outline-none focus:ring-1 focus:ring-indigo-400/60"
+                placeholder="Anything helpful to add..."
+                className="w-full resize-none rounded-xl border border-[#E1E5DA] bg-[#F7F8F3] focus:bg-white px-3 py-2 text-xs text-[#12241B] placeholder:text-[#52645B]/70 focus:border-[#0C5234] focus:outline-none focus:ring-1 focus:ring-[#0C5234]"
               />
             </div>
 
-            <p className="mt-3 text-[11px] text-slate-400 leading-relaxed">
-              Submitting includes the last{" "}
-              <span className="font-medium text-slate-300">
-                {includedCount}{" "}
-                {includedCount === 1 ? "message" : "messages"}
+            <p className="mt-3 text-[11px] text-[#52645B] leading-relaxed">
+              Includes the last{" "}
+              <span className="font-semibold text-[#12241B]">
+                {includedCount} {includedCount === 1 ? "message" : "messages"}
               </span>{" "}
-              from this active tab in the report for safety moderation. Nothing
-              is sent unless you click Submit.
+              from this tab for review. Nothing is sent unless you submit.
             </p>
 
             {errorMsg && (
               <div
                 role="alert"
-                className="mt-3 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+                className="mt-3 rounded-xl border border-[#F3CBD6] bg-[#FDF0F3] px-3 py-2 text-xs text-[#9D174D]"
               >
                 {errorMsg}
               </div>
@@ -268,19 +261,19 @@ export function ReportModal({
                 type="button"
                 onClick={resetAndClose}
                 disabled={submitting}
-                className="rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                className="rounded-xl border border-[#E1E5DA] bg-white hover:bg-[#F2F4EE] px-3.5 py-2 text-xs font-medium text-[#12241B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#9D174D] hover:bg-[#831340] disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D]"
               >
                 {submitting && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 )}
-                <span>{submitting ? "Submitting..." : "Submit Report"}</span>
+                <span>{submitting ? "Sending..." : "Submit report"}</span>
               </button>
             </div>
           </form>

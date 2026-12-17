@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, RefreshCw, Terminal } from "lucide-react";
+import { CheckCircle2, RefreshCw } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 
 interface ConfigNoticeProps {
@@ -31,50 +31,42 @@ export function ConfigNotice({ missingKeys }: ConfigNoticeProps) {
         return;
       }
       setStatusNote(
-        "Still waiting on all 3 environment variables. After editing .env locally, restart your dev server."
+        "Still missing one or more keys. After editing .env locally, restart your dev server."
       );
     } catch {
-      setStatusNote("Could not reach /api/health. Check that the server is running.");
+      setStatusNote(
+        "Could not reach /api/health. Check that the server is running."
+      );
     } finally {
       setChecking(false);
     }
   };
 
   return (
-    <main className="min-h-dvh bg-[#0B1020] text-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-800/90 bg-[#0F172A] p-6 sm:p-7 shadow-2xl">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-amber-300/90">
-              Setup Required
-            </p>
-            <h1 className="text-lg font-semibold text-slate-50">
-              {APP_CONFIG.brandName} Configuration
-            </h1>
-          </div>
+    <main className="min-h-dvh text-[#12241B] flex items-center justify-center p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-[#E1E5DA] bg-white p-6 sm:p-8 shadow-[0_6px_28px_rgba(10,62,40,0.06)]">
+        <div className="pb-4 mb-5 border-b border-[#E1E5DA]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#0C5234]">
+            First-time setup
+          </p>
+          <h1 className="mt-1 font-serif text-2xl font-bold text-[#12241B]">
+            Connect {APP_CONFIG.brandName} to Supabase
+          </h1>
         </div>
 
-        <p className="text-sm text-slate-300 leading-relaxed mb-5">
-          The app is running cleanly, but Supabase environment variables have not
-          been configured yet. Supply the 3 required keys in{" "}
-          <code className="rounded bg-slate-800/90 px-1.5 py-0.5 text-xs text-slate-200 font-mono">
+        <p className="text-sm text-[#52645B] leading-relaxed mb-5">
+          Add your three Supabase keys to{" "}
+          <code className="rounded border border-[#E1E5DA] bg-[#F7F8F3] px-1.5 py-0.5 text-xs text-[#12241B] font-mono">
             .env
           </code>{" "}
           (or Vercel Environment Variables) and run{" "}
-          <code className="rounded bg-slate-800/90 px-1.5 py-0.5 text-xs text-slate-200 font-mono">
+          <code className="rounded border border-[#E1E5DA] bg-[#F7F8F3] px-1.5 py-0.5 text-xs text-[#12241B] font-mono">
             supabase/schema.sql
           </code>{" "}
-          in your Supabase SQL Editor.
+          once in the Supabase SQL Editor.
         </p>
 
-        <div className="rounded-xl border border-slate-800 bg-[#0B1020]/80 p-4 mb-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-400 mb-3">
-            <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Environment Variable Checklist</span>
-          </div>
+        <div className="rounded-xl border border-[#E1E5DA] bg-[#F7F8F3] p-4 mb-5">
           <ul className="space-y-2.5">
             {ALL_REQUIRED_KEYS.map((keyName) => {
               const isMissing =
@@ -84,13 +76,13 @@ export function ConfigNotice({ missingKeys }: ConfigNoticeProps) {
                   key={keyName}
                   className="flex items-center justify-between gap-2 text-xs font-mono"
                 >
-                  <span className="text-slate-200 break-all">{keyName}</span>
+                  <span className="text-[#12241B] break-all">{keyName}</span>
                   {isMissing ? (
-                    <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 text-[11px] font-sans font-medium text-amber-300">
+                    <span className="shrink-0 rounded-full border border-[#E6D3A3] bg-[#FBF6E8] px-2.5 py-0.5 text-[11px] font-sans font-medium text-[#8A6816]">
                       Missing
                     </span>
                   ) : (
-                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-sans font-medium text-emerald-300">
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#E2F4EA] px-2.5 py-0.5 text-[11px] font-sans font-medium text-[#0B5233]">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       Set
                     </span>
@@ -104,7 +96,7 @@ export function ConfigNotice({ missingKeys }: ConfigNoticeProps) {
         {statusNote && (
           <p
             role="status"
-            className="mb-4 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200"
+            className="mb-4 rounded-xl border border-[#E6D3A3] bg-[#FBF6E8] px-3.5 py-2.5 text-xs text-[#7A5B12]"
           >
             {statusNote}
           </p>
@@ -114,13 +106,13 @@ export function ConfigNotice({ missingKeys }: ConfigNoticeProps) {
           type="button"
           onClick={handleRecheck}
           disabled={checking}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 px-4 py-2.5 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A] cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C5234] hover:bg-[#083C26] disabled:opacity-60 px-4 py-3 text-sm font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
         >
           <RefreshCw
             className={`h-4 w-4 ${checking ? "animate-spin" : ""}`}
             aria-hidden="true"
           />
-          {checking ? "Checking configuration..." : "Re-check configuration"}
+          {checking ? "Checking..." : "Re-check configuration"}
         </button>
       </div>
     </main>

@@ -19,13 +19,13 @@ export default function GlobalErrorPage({
   };
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
         style={{
           margin: 0,
           minHeight: "100dvh",
-          backgroundColor: "#0B1020",
-          color: "#F8FAFC",
+          backgroundColor: "#F7F8F3",
+          color: "#12241B",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -39,22 +39,30 @@ export default function GlobalErrorPage({
           style={{
             width: "100%",
             maxWidth: "420px",
-            backgroundColor: "#0F172A",
-            border: "1px solid rgba(148, 163, 184, 0.18)",
+            backgroundColor: "#FFFFFF",
+            border: "1px solid #E1E5DA",
+            boxShadow: "0 6px 28px rgba(10, 62, 40, 0.06)",
             borderRadius: "16px",
-            padding: "24px",
+            padding: "28px",
             textAlign: "center",
           }}
         >
-          <h1 style={{ fontSize: "18px", fontWeight: 600, margin: "0 0 8px" }}>
-            {APP_CONFIG.brandName} encountered an error
+          <h1
+            style={{
+              fontFamily: 'Georgia, Cambria, "Times New Roman", serif',
+              fontSize: "22px",
+              fontWeight: 700,
+              margin: "0 0 8px",
+            }}
+          >
+            {APP_CONFIG.brandName} ran into an error
           </h1>
           <p
             style={{
               fontSize: "13px",
-              color: "#94A3B8",
-              lineHeight: 1.5,
-              margin: "0 0 20px",
+              color: "#52645B",
+              lineHeight: 1.55,
+              margin: "0 0 22px",
             }}
           >
             No conversation history or personal data was stored. Reload to
@@ -64,7 +72,7 @@ export default function GlobalErrorPage({
             type="button"
             onClick={handleRecover}
             style={{
-              backgroundColor: "#4F46E5",
+              backgroundColor: "#0C5234",
               color: "#FFFFFF",
               border: "none",
               borderRadius: "12px",
@@ -74,7 +82,7 @@ export default function GlobalErrorPage({
               cursor: "pointer",
             }}
           >
-            Reload Session
+            Reload session
           </button>
         </div>
       </body>

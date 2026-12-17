@@ -1,12 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #0b1020;
-  --bg-surface: #0f172a;
-  --bg-elevated: #131c31;
-  --fg-primary: #f8fafc;
-  --fg-muted: #94a3b8;
+  color-scheme: light;
+  --bg-paper: #f7f8f3;
+  --bg-card: #ffffff;
+  --border-sage: #e1e5da;
+  --kuet-emerald: #0c5234;
+  --kuet-emerald-hover: #083c26;
+  --kuet-gold: #c49a32;
+  --fg-primary: #12241b;
+  --fg-secondary: #52645b;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, Cambria, "Times New Roman",
+    Times, serif;
 }
 
 * {
@@ -18,24 +28,21 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--bg-canvas);
+  background-color: var(--bg-paper);
   color: var(--fg-primary);
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
 }
 
-/* Subtle custom dark scrollbar */
+::selection {
+  background-color: #e2f4ea;
+  color: #0c5234;
+}
+
+/* Soft sage custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -46,12 +53,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(82, 100, 91, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(12, 82, 52, 0.36);
 }
 
 @keyframes typingBounce {
@@ -72,9 +79,9 @@ body {
 }
 
 .typing-dot-2 {
-  animation: typingBounce 1.2s infinite ease-in-out 0.18s;
+  animation: typingBounce 1.2s infinite ease-in-out 0.16s;
 }
 
 .typing-dot-3 {
-  animation: typingBounce 1.2s infinite ease-in-out 0.36s;
+  animation: typingBounce 1.2s infinite ease-in-out 0.32s;
 }

@@ -2,16 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertCircle,
   ArrowDown,
   Flag,
   Loader2,
   RefreshCw,
   SendHorizontal,
   SkipForward,
-  Sparkles,
-  Square,
-  Users,
   WifiOff,
   X,
 } from "lucide-react";
@@ -84,12 +80,35 @@ export function ChatView({
   const [draft, setDraft] = useState("");
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [hasUnreadBelow, setHasUnreadBelow] = useState(false);
+  const [waitingLineIndex, setWaitingLineIndex] = useState(0);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const isNearBottomRef = useRef(true);
   const prevMessageCountRef = useRef(0);
+
+  const isSearchingPhase =
+    status === "subscribing" ||
+    status === "searching" ||
+    status === "connecting_room";
+  const showTranscript = status === "chatting" || status === "partner_left";
+  const canReport = status === "chatting" || status === "partner_left";
+
+  // Gently rotate waiting copy while searching
+  useEffect(() => {
+    if (!isSearchingPhase) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setWaitingLineIndex(
+        (prev) => (prev + 1) % APP_CONFIG.waitingLines.length
+      );
+    }, 2800);
+
+    return () => clearInterval(timer);
+  }, [isSearchingPhase]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     const container = scrollContainerRef.current;
@@ -218,7 +237,6 @@ export function ChatView({
       return;
     }
 
-    // Enter sends on desktop; Shift+Enter inserts newline. On touch devices, Enter inserts newline.
     const isCoarsePointer =
       typeof window !== "undefined" &&
       window.matchMedia("(pointer: coarse)").matches;
@@ -229,42 +247,35 @@ export function ChatView({
     }
   };
 
-  const canReport = status === "chatting" || status === "partner_left";
-  const isSearchingPhase =
-    status === "subscribing" ||
-    status === "searching" ||
-    status === "connecting_room";
-  const showTranscript = status === "chatting" || status === "partner_left";
-
   const charCount = draft.length;
   const showCharCounter = charCount > CHAT_LIMITS.charCounterThreshold;
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col bg-[#0B1020] text-slate-100">
+    <div className="h-dvh overflow-hidden flex flex-col text-[#12241B]">
       {/* Offline Banner */}
       {!isOnline && (
         <div
           role="status"
-          className="shrink-0 flex items-center justify-center gap-2 bg-amber-500/15 border-b border-amber-400/25 px-4 py-1.5 text-xs font-medium text-amber-200"
+          className="shrink-0 flex items-center justify-center gap-2 bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-xs font-medium text-amber-900"
         >
           <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Connection lost — waiting for network to come back online</span>
+          <span>Connection dropped — waiting to reconnect...</span>
         </div>
       )}
 
-      {/* Slim Top Navigation Bar */}
-      <header className="shrink-0 flex items-center justify-between gap-2 border-b border-slate-800/90 bg-[#0F172A]/95 px-3 sm:px-5 py-2.5">
-        {/* Left: Status Dot & Partner Gender Badge */}
+      {/* Translucent White Top Bar */}
+      <header className="shrink-0 flex items-center justify-between gap-2 border-b border-[#E1E5DA] bg-white/95 backdrop-blur-sm px-3 sm:px-6 py-2.5">
+        {/* Left: Live Status Dot & Partner Badge */}
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${
               status === "chatting"
-                ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
+                ? "bg-[#0C5234] ring-4 ring-[#E2F4EA]"
                 : isSearchingPhase
-                  ? "bg-amber-400 animate-pulse"
+                  ? "bg-[#C49A32] animate-pulse"
                   : status === "error"
-                    ? "bg-rose-400"
-                    : "bg-slate-500"
+                    ? "bg-[#9D174D]"
+                    : "bg-[#94A39B]"
             }`}
             aria-hidden="true"
           />
@@ -272,50 +283,49 @@ export function ChatView({
           {showTranscript && partnerGender ? (
             <div className="flex items-center gap-2 min-w-0">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                   partnerGender === "male"
-                    ? "border-sky-400/35 bg-sky-500/15 text-sky-200"
+                    ? "border-[#BDD9E8] bg-[#E7F2F8] text-[#155E75]"
                     : partnerGender === "female"
-                      ? "border-rose-400/35 bg-rose-500/15 text-rose-200"
-                      : "border-slate-700 bg-slate-800/80 text-slate-200"
+                      ? "border-[#F3CBD6] bg-[#FDF0F3] text-[#9D174D]"
+                      : "border-[#C7E5D4] bg-[#E2F4EA] text-[#0B5233]"
                 }`}
               >
-                <span>
-                  {partnerGender === "male"
-                    ? "Stranger · Male"
-                    : partnerGender === "female"
-                      ? "Stranger · Female"
-                      : "Stranger"}
-                </span>
+                {partnerGender === "male"
+                  ? "Stranger · Male"
+                  : partnerGender === "female"
+                    ? "Stranger · Female"
+                    : "Stranger"}
               </span>
               {status === "partner_left" && (
-                <span className="hidden sm:inline text-xs text-slate-400">
-                  Disconnected
+                <span className="hidden sm:inline text-xs text-[#52645B]">
+                  Left the room
                 </span>
               )}
             </div>
           ) : (
-            <span className="truncate text-xs sm:text-sm font-semibold text-slate-200">
-              {status === "subscribing"
-                ? "Connecting relay..."
-                : status === "searching"
-                  ? "Finding stranger..."
-                  : status === "connecting_room"
-                    ? "Joining room..."
-                    : APP_CONFIG.brandName}
-            </span>
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span className="font-serif text-base font-bold text-[#12241B] truncate">
+                {APP_CONFIG.brandName}
+              </span>
+              {isSearchingPhase && (
+                <span className="hidden sm:inline text-xs text-[#52645B]">
+                  · Finding someone...
+                </span>
+              )}
+            </div>
           )}
         </div>
 
-        {/* Right: Report, Stop, Next Controls */}
+        {/* Right: Report, Leave, Next Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {canReport && (
             <button
               type="button"
               onClick={() => setIsReportOpen(true)}
-              title="Report stranger"
-              aria-label="Report stranger"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-[#0B1020]/70 hover:bg-rose-500/15 hover:border-rose-400/40 hover:text-rose-200 p-2 text-slate-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              title="Report conversation"
+              aria-label="Report conversation"
+              className="inline-flex items-center justify-center rounded-xl border border-[#E1E5DA] bg-white hover:bg-[#FDF0F3] hover:border-[#F3CBD6] hover:text-[#9D174D] p-2 text-[#52645B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D]"
             >
               <Flag className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -324,21 +334,20 @@ export function ChatView({
           <button
             type="button"
             onClick={onStopChat}
-            title="Stop and return home"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0B1020]/70 hover:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+            title="Return to lobby"
+            className="inline-flex items-center rounded-xl border border-[#E1E5DA] bg-white hover:bg-[#F2F4EE] px-3 py-1.5 text-xs font-medium text-[#12241B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
           >
-            <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-            <span>Stop</span>
+            Leave
           </button>
 
           {!isSearchingPhase && (
             <button
               type="button"
               onClick={onRequestNext}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F172A] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-white ${
                 isConfirmingNext
-                  ? "bg-amber-500 hover:bg-amber-400 text-slate-950 focus-visible:ring-amber-300"
-                  : "bg-indigo-600 hover:bg-indigo-500 text-white focus-visible:ring-indigo-400"
+                  ? "bg-[#C49A32] hover:bg-[#AD8628] focus-visible:ring-[#C49A32]"
+                  : "bg-[#0C5234] hover:bg-[#083C26] focus-visible:ring-[#0C5234]"
               }`}
             >
               {status === "error" ? (
@@ -363,103 +372,94 @@ export function ChatView({
         </div>
       </header>
 
-      {/* Main Content Area */}
+      {/* Main Chat Canvas */}
       <div className="relative flex-1 min-h-0 flex flex-col">
         {isSearchingPhase && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-            <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
-              <span
-                className="absolute inset-0 rounded-full bg-indigo-500/20 animate-ping"
-                aria-hidden="true"
-              />
-              <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-400/30 bg-[#0F172A] text-indigo-300 shadow-lg">
-                <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+          <div className="flex-1 flex items-center justify-center p-4">
+            <div className="w-full max-w-md rounded-2xl border border-[#E1E5DA] bg-white p-7 text-center shadow-[0_6px_28px_rgba(10,62,40,0.06)]">
+              <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#E2F4EA] text-[#0C5234]">
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              </div>
+
+              <h2 className="font-serif text-xl font-semibold text-[#12241B]">
+                {status === "connecting_room"
+                  ? "Found someone — opening room..."
+                  : APP_CONFIG.waitingLines[waitingLineIndex]}
+              </h2>
+
+              <p className="mt-1.5 text-xs text-[#52645B]">
+                Looking for:{" "}
+                <span className="font-semibold text-[#12241B]">
+                  {preference === "any"
+                    ? "Anyone on campus"
+                    : preference === "male"
+                      ? "Male"
+                      : "Female"}
+                </span>
+              </p>
+
+              {/* Subtle 12s Slow Preference Fallback */}
+              {showSlowPreferencePrompt && preference !== "any" && (
+                <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C7E5D4] bg-[#F2F8F4] pl-3.5 pr-2 py-1.5 text-xs text-[#12241B]">
+                  <span>Quiet right now?</span>
+                  <button
+                    type="button"
+                    onClick={onSwitchToAnyone}
+                    className="rounded-full bg-[#0C5234] hover:bg-[#083C26] px-2.5 py-0.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
+                  >
+                    Switch to Anyone
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDismissSlowPreferencePrompt}
+                    aria-label="Dismiss suggestion"
+                    className="rounded-full p-0.5 text-[#52645B] hover:bg-[#E2F4EA] hover:text-[#12241B] transition-colors cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={onStopChat}
+                  className="rounded-xl border border-[#E1E5DA] bg-[#F7F8F3] hover:bg-[#EFEFE8] px-4 py-2 text-xs font-medium text-[#12241B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
+                >
+                  Back to lobby
+                </button>
               </div>
             </div>
-
-            <h2 className="text-base sm:text-lg font-semibold text-slate-100">
-              {status === "subscribing"
-                ? "Opening anonymous signal channel..."
-                : status === "connecting_room"
-                  ? "Match found! Verifying handshake..."
-                  : "Looking for a campus stranger..."}
-            </h2>
-
-            <p className="mt-1.5 text-xs text-slate-400">
-              Matching preference:{" "}
-              <span className="font-medium text-slate-200">
-                {preference === "any"
-                  ? "Anyone"
-                  : preference === "male"
-                    ? "Male"
-                    : "Female"}
-              </span>
-            </p>
-
-            {/* Non-intrusive 12s Slow Preference Fallback Pill */}
-            {showSlowPreferencePrompt && preference !== "any" && (
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-indigo-400/35 bg-indigo-500/10 pl-3.5 pr-2 py-1.5 text-xs text-indigo-100 shadow-lg">
-                <Users
-                  className="h-3.5 w-3.5 text-indigo-300 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Quiet right now?</span>
-                <button
-                  type="button"
-                  onClick={onSwitchToAnyone}
-                  className="rounded-full bg-indigo-500 hover:bg-indigo-400 px-2.5 py-0.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
-                >
-                  Switch to Anyone
-                </button>
-                <button
-                  type="button"
-                  onClick={onDismissSlowPreferencePrompt}
-                  aria-label="Dismiss suggestion"
-                  className="rounded-full p-0.5 text-indigo-300 hover:bg-indigo-500/20 hover:text-white transition-colors cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={onStopChat}
-              className="mt-7 rounded-xl border border-slate-800 bg-[#0F172A] hover:bg-slate-800/80 px-4 py-2 text-xs font-medium text-slate-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-            >
-              Cancel Search
-            </button>
           </div>
         )}
 
         {status === "error" && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-400/30 bg-rose-500/10 text-rose-300">
-              <AlertCircle className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2 className="text-base font-semibold text-slate-100">
-              {errorMessage ?? "Couldn't connect — tap to retry"}
-            </h2>
-            <p className="mt-1.5 max-w-xs text-xs text-slate-400 leading-relaxed">
-              No chat data was stored. Tap retry to start a fresh matchmaking
-              attempt.
-            </p>
-            <div className="mt-5 flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onRequestNext}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tap to Retry</span>
-              </button>
-              <button
-                type="button"
-                onClick={onStopChat}
-                className="rounded-xl border border-slate-800 bg-[#0F172A] hover:bg-slate-800 px-4 py-2.5 text-xs font-medium text-slate-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-              >
-                Back Home
-              </button>
+          <div className="flex-1 flex items-center justify-center p-4">
+            <div className="w-full max-w-md rounded-2xl border border-[#E1E5DA] bg-white p-7 text-center shadow-[0_6px_28px_rgba(10,62,40,0.06)]">
+              <h2 className="font-serif text-xl font-semibold text-[#12241B]">
+                {errorMessage ?? "Couldn't connect — tap to retry"}
+              </h2>
+              <p className="mt-2 text-xs text-[#52645B] leading-relaxed">
+                Nothing was saved. Try matching again whenever you&apos;re
+                ready.
+              </p>
+              <div className="mt-5 flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onRequestNext}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C5234] hover:bg-[#083C26] px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Try again</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onStopChat}
+                  className="rounded-xl border border-[#E1E5DA] bg-white hover:bg-[#F2F4EE] px-4 py-2.5 text-xs font-medium text-[#12241B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
+                >
+                  Lobby
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -469,29 +469,26 @@ export function ChatView({
             <div
               ref={scrollContainerRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto px-3 sm:px-5 py-4"
+              className="flex-1 overflow-y-auto px-3 sm:px-6 py-5"
             >
               <div className="mx-auto w-full max-w-2xl space-y-3">
-                {/* Ephemeral Connection Banner */}
-                <div className="mb-4 rounded-xl border border-slate-800/80 bg-[#0F172A]/70 px-3.5 py-2.5 text-center">
-                  <p className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-300">
-                    <Sparkles
-                      className="h-3.5 w-3.5 text-indigo-400 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      You&apos;re chatting with a random campus stranger
-                      {partnerGender === "male"
-                        ? " (Male)"
-                        : partnerGender === "female"
-                          ? " (Female)"
-                          : ""}
-                      . Say hi!
-                    </span>
+                {/* Quiet Editorial Conversation Header */}
+                <div className="mb-5 pb-3 border-b border-[#E1E5DA]/80 text-center">
+                  <p className="font-serif italic text-sm text-[#0C5234]">
+                    Connected with a random stranger
+                    {partnerGender === "male"
+                      ? " (Male)"
+                      : partnerGender === "female"
+                        ? " (Female)"
+                        : ""}
+                    . Say hello!
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Messages live only in memory and vanish when you leave.
-                    Press <kbd className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[10px] text-slate-300">Esc</kbd> twice to skip.
+                  <p className="mt-0.5 text-[11px] text-[#52645B]">
+                    Messages live only in this tab · Press{" "}
+                    <kbd className="rounded border border-[#E1E5DA] bg-white px-1 py-0.5 font-mono text-[10px] text-[#12241B]">
+                      Esc
+                    </kbd>{" "}
+                    twice to skip
                   </p>
                 </div>
 
@@ -506,17 +503,17 @@ export function ChatView({
                       }`}
                     >
                       <div
-                        className={`max-w-[84%] sm:max-w-[74%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-xs ${
+                        className={`max-w-[84%] sm:max-w-[74%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                           isMe
-                            ? "rounded-br-sm bg-indigo-600 text-white"
-                            : "rounded-bl-sm border border-slate-800 bg-[#131C31] text-slate-100"
+                            ? "rounded-br-sm bg-[#0D5536] text-white shadow-[0_2px_10px_rgba(12,82,52,0.14)]"
+                            : "rounded-bl-sm border border-[#E1E5DA] bg-white text-[#12241B] shadow-[0_2px_10px_rgba(10,62,40,0.04)]"
                         }`}
                       >
                         <p className="whitespace-pre-wrap break-words">
                           {msg.text}
                         </p>
                       </div>
-                      <span className="mt-1 px-1 text-[10px] text-slate-500 select-none">
+                      <span className="mt-1 px-1 text-[10px] text-[#52645B] select-none">
                         {isMe ? "You" : "Stranger"} ·{" "}
                         {formatMessageTime(msg.timestamp)}
                       </span>
@@ -524,17 +521,17 @@ export function ChatView({
                   );
                 })}
 
-                {/* Partner Typing Indicator */}
+                {/* Bouncy Emerald & Gold Typing Indicator Pill */}
                 {isPartnerTyping && status === "chatting" && (
                   <div
                     className="flex items-start"
                     aria-live="polite"
                     aria-label="Stranger is typing"
                   >
-                    <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-slate-800 bg-[#131C31] px-3.5 py-3">
-                      <span className="typing-dot-1 h-1.5 w-1.5 rounded-full bg-slate-400" />
-                      <span className="typing-dot-2 h-1.5 w-1.5 rounded-full bg-slate-400" />
-                      <span className="typing-dot-3 h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-[#E1E5DA] bg-white px-3.5 py-3 shadow-[0_2px_10px_rgba(10,62,40,0.04)]">
+                      <span className="typing-dot-1 h-1.5 w-1.5 rounded-full bg-[#0C5234]" />
+                      <span className="typing-dot-2 h-1.5 w-1.5 rounded-full bg-[#C49A32]" />
+                      <span className="typing-dot-3 h-1.5 w-1.5 rounded-full bg-[#0C5234]" />
                     </div>
                   </div>
                 )}
@@ -543,20 +540,20 @@ export function ChatView({
                 {status === "partner_left" && (
                   <div
                     role="status"
-                    className="mt-5 rounded-2xl border border-slate-800 bg-[#0F172A] p-4 text-center shadow-lg"
+                    className="mt-6 rounded-2xl border border-[#E1E5DA] bg-white p-5 text-center shadow-[0_6px_28px_rgba(10,62,40,0.06)]"
                   >
-                    <p className="text-sm font-semibold text-slate-200">
-                      Stranger has left the chat.
+                    <p className="font-serif text-base font-semibold text-[#12241B]">
+                      Stranger stepped out of the chat.
                     </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Start a new chat to clear this transcript and meet someone
-                      else.
+                    <p className="mt-1 text-xs text-[#52645B]">
+                      Start a new chat whenever you&apos;re ready — this thread
+                      will clear automatically.
                     </p>
-                    <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                       <button
                         type="button"
                         onClick={onRequestNext}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C5234] hover:bg-[#083C26] px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
                       >
                         <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>New Chat</span>
@@ -564,7 +561,7 @@ export function ChatView({
                       <button
                         type="button"
                         onClick={() => setIsReportOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-rose-500/15 hover:border-rose-400/40 hover:text-rose-200 px-3.5 py-2 text-xs font-medium text-slate-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E1E5DA] bg-[#F7F8F3] hover:bg-[#FDF0F3] hover:border-[#F3CBD6] hover:text-[#9D174D] px-3.5 py-2 text-xs font-medium text-[#52645B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D]"
                       >
                         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Report</span>
@@ -583,7 +580,7 @@ export function ChatView({
                 <button
                   type="button"
                   onClick={() => scrollToBottom("smooth")}
-                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-600/95 hover:bg-indigo-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#0C5234] hover:bg-[#083C26] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
                 >
                   <span>New message</span>
                   <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -594,9 +591,9 @@ export function ChatView({
         )}
       </div>
 
-      {/* Mobile-Safe Composer Bar */}
+      {/* Clean White Mobile-Safe Composer Bar */}
       {showTranscript && (
-        <div className="shrink-0 border-t border-slate-800/90 bg-[#0F172A] px-3 sm:px-5 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-[#E1E5DA] bg-white/95 backdrop-blur-sm px-3 sm:px-6 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto w-full max-w-2xl">
             <div className="flex items-end gap-2">
               <div className="relative flex-1">
@@ -610,11 +607,11 @@ export function ChatView({
                   maxLength={CHAT_LIMITS.maxMessageLength}
                   placeholder={
                     status === "chatting"
-                      ? "Type a message..."
-                      : "Chat ended — tap New Chat to continue"
+                      ? "Write a message..."
+                      : "Conversation ended — tap New Chat above"
                   }
                   aria-label="Chat message"
-                  className="block w-full max-h-[120px] resize-none rounded-xl border border-slate-800 bg-[#0B1020] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 disabled:opacity-50 disabled:cursor-not-allowed focus:border-indigo-400/60 focus:outline-none focus:ring-1 focus:ring-indigo-400/60"
+                  className="block w-full max-h-[120px] resize-none rounded-xl border border-[#E1E5DA] bg-[#F7F8F3] focus:bg-white px-3.5 py-2.5 text-sm text-[#12241B] placeholder:text-[#52645B]/75 disabled:opacity-55 disabled:cursor-not-allowed focus:border-[#0C5234] focus:outline-none focus:ring-1 focus:ring-[#0C5234] transition-colors"
                 />
               </div>
 
@@ -623,7 +620,7 @@ export function ChatView({
                 onClick={submitCurrentDraft}
                 disabled={status !== "chatting" || draft.trim().length === 0}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0C5234] hover:bg-[#083C26] disabled:bg-[#EAEDE4] disabled:text-[#8B9B92] disabled:cursor-not-allowed text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234]"
               >
                 <SendHorizontal className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -635,10 +632,10 @@ export function ChatView({
                   aria-live="polite"
                   className={`text-[11px] font-mono ${
                     charCount >= CHAT_LIMITS.maxMessageLength
-                      ? "text-rose-400 font-semibold"
+                      ? "text-[#9D174D] font-semibold"
                       : charCount >= 950
-                        ? "text-amber-300"
-                        : "text-slate-400"
+                        ? "text-[#9A7418]"
+                        : "text-[#52645B]"
                   }`}
                 >
                   {charCount}/{CHAT_LIMITS.maxMessageLength}

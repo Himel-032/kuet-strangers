@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  Check,
-  Lock,
-  MessageSquareText,
-  ShieldCheck,
-  WifiOff,
-} from "lucide-react";
+import { ArrowRight, Check, WifiOff } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 import type { Gender, Preference, SelectableGender } from "@/lib/types";
 
@@ -21,7 +14,7 @@ interface LandingViewProps {
 }
 
 const PREFERENCE_OPTIONS: Array<{ value: Preference; label: string }> = [
-  { value: "any", label: "Any" },
+  { value: "any", label: "Anyone" },
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
 ];
@@ -44,182 +37,246 @@ export function LandingView({
   };
 
   return (
-    <main className="min-h-dvh bg-[#0B1020] text-slate-100 flex flex-col justify-between px-4 py-6 sm:py-10">
-      {!isOnline && (
-        <div
-          role="status"
-          className="mx-auto mb-4 flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-200"
-        >
-          <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Offline — reconnect to start chatting</span>
-        </div>
-      )}
+    <main className="min-h-dvh flex flex-col justify-between px-4 sm:px-6 py-6 sm:py-10 text-[#12241B]">
+      <div className="mx-auto w-full max-w-4xl my-auto">
+        {/* Editorial Campus Masthead */}
+        <header className="mb-6 sm:mb-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-y-2 gap-x-4 pb-3.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center rounded-md bg-[#0C5234] px-2.5 py-1 text-xs font-semibold tracking-wider text-white">
+                {APP_CONFIG.brandShort}
+              </span>
+              <span
+                className="hidden sm:inline-block h-5 w-px bg-[#C49A32]"
+                aria-hidden="true"
+              />
+              <h1 className="font-serif text-2xl sm:text-[28px] font-bold tracking-tight text-[#12241B]">
+                {APP_CONFIG.brandName}
+              </h1>
+              <p className="w-full sm:w-auto sm:ml-1 font-serif italic text-sm sm:text-base text-[#0C5234]">
+                {APP_CONFIG.subtitle}
+              </p>
+            </div>
 
-      <div className="my-auto mx-auto w-full max-w-md">
-        {/* Brand Header */}
-        <header className="text-center mb-6">
-          <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-400/25 bg-indigo-500/10 text-indigo-300 shadow-lg shadow-indigo-950/40">
-            <MessageSquareText className="h-6 w-6" aria-hidden="true" />
+            {!isOnline ? (
+              <span
+                role="status"
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900"
+              >
+                <WifiOff className="h-3 w-3" aria-hidden="true" />
+                Offline
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E2F4EA] px-2.5 py-0.5 text-xs font-medium text-[#0B5233]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-[#0C5234]"
+                  aria-hidden="true"
+                />
+                Campus lobby
+              </span>
+            )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-50">
-            {APP_CONFIG.brandName}
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-400">{APP_CONFIG.subtitle}</p>
+
+          {/* Signature Double Rule: thin warm gold over hairline emerald */}
+          <div aria-hidden="true">
+            <div className="h-[1.5px] w-full bg-[#C49A32]/75" />
+            <div className="mt-[2px] h-px w-full bg-[#0C5234]/30" />
+          </div>
         </header>
 
-        {/* Entry Card */}
-        <form
-          onSubmit={handleFormSubmit}
-          className="rounded-2xl border border-slate-800/90 bg-[#0F172A] p-5 sm:p-6 shadow-2xl shadow-black/40"
-        >
-          {/* Optional Gender Selection */}
-          <fieldset>
-            <div className="flex items-center justify-between mb-3">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                I am{" "}
-                <span className="ml-1 rounded-md border border-slate-800 bg-[#0B1020] px-1.5 py-0.5 text-[10px] font-medium normal-case tracking-normal text-slate-400">
-                  Optional
-                </span>
-              </legend>
+        {/* Two-Column Split Card */}
+        <div className="overflow-hidden rounded-2xl border border-[#E1E5DA] bg-white shadow-[0_6px_28px_rgba(10,62,40,0.06)] grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Panel: Clean Tactile Controls */}
+          <form
+            onSubmit={handleFormSubmit}
+            className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between"
+          >
+            <div>
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#12241B] tracking-tight">
+                Start a random chat
+              </h2>
+              <p className="mt-1 text-sm text-[#52645B]">
+                Jump right in, or add a tag if you&apos;d like people to know.
+              </p>
 
-              {gender !== "unspecified" && (
-                <button
-                  type="button"
-                  onClick={() => onSelectGender("unspecified")}
-                  className="text-[11px] font-medium text-slate-400 hover:text-slate-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded px-1"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+              {/* Optional Gender Cards */}
+              <fieldset className="mt-6">
+                <div className="flex items-center justify-between mb-2.5">
+                  <legend className="text-xs font-semibold text-[#12241B]">
+                    Your tag{" "}
+                    <span className="ml-1 font-normal text-[#52645B]">
+                      (optional)
+                    </span>
+                  </legend>
 
-            <div className="grid grid-cols-2 gap-3">
-              {/* Male Tag Card */}
-              <button
-                type="button"
-                aria-pressed={gender === "male"}
-                onClick={() => handleToggleGender("male")}
-                className={`group relative flex items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A] ${
-                  gender === "male"
-                    ? "border-sky-400/60 bg-sky-500/15 text-sky-100 shadow-sm shadow-sky-950/50"
-                    : "border-slate-800 bg-[#0B1020]/70 text-slate-300 hover:border-slate-700 hover:bg-[#131C31]"
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                      gender === "male"
-                        ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"
-                        : "bg-sky-400/50 group-hover:bg-sky-400/80"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm font-semibold">Male</span>
+                  {gender !== "unspecified" && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectGender("unspecified")}
+                      className="text-xs font-medium text-[#52645B] hover:text-[#12241B] underline underline-offset-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234] rounded"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
-                {gender === "male" && (
-                  <Check
-                    className="h-4 w-4 text-sky-300 shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
 
-              {/* Female Tag Card */}
-              <button
-                type="button"
-                aria-pressed={gender === "female"}
-                onClick={() => handleToggleGender("female")}
-                className={`group relative flex items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A] ${
-                  gender === "female"
-                    ? "border-rose-400/60 bg-rose-500/15 text-rose-100 shadow-sm shadow-rose-950/50"
-                    : "border-slate-800 bg-[#0B1020]/70 text-slate-300 hover:border-slate-700 hover:bg-[#131C31]"
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                      gender === "female"
-                        ? "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]"
-                        : "bg-rose-400/50 group-hover:bg-rose-400/80"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm font-semibold">Female</span>
-                </div>
-                {gender === "female" && (
-                  <Check
-                    className="h-4 w-4 text-rose-300 shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            </div>
-          </fieldset>
-
-          {/* Compact Secondary Preference Toggle */}
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#0B1020]/60 px-3.5 py-2.5">
-            <span
-              id="match-with-label"
-              className="text-xs font-medium text-slate-400"
-            >
-              Match with
-            </span>
-
-            <div
-              role="radiogroup"
-              aria-labelledby="match-with-label"
-              className="inline-flex rounded-lg bg-[#0F172A] p-0.5 border border-slate-800"
-            >
-              {PREFERENCE_OPTIONS.map((opt) => {
-                const active = preference === opt.value;
-                return (
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Male Card */}
                   <button
-                    key={opt.value}
                     type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => onSelectPreference(opt.value)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
-                      active
-                        ? "bg-slate-800 text-slate-100 shadow-xs"
-                        : "text-slate-400 hover:text-slate-200"
+                    aria-pressed={gender === "male"}
+                    onClick={() => handleToggleGender("male")}
+                    className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E75] ${
+                      gender === "male"
+                        ? "border-[#BDD9E8] bg-[#E7F2F8] text-[#155E75] ring-1 ring-[#155E75]/20"
+                        : "border-[#E1E5DA] bg-white text-[#12241B] hover:border-[#C5CCC0] hover:bg-[#FAFAF6]"
                     }`}
                   >
-                    {opt.label}
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          gender === "male"
+                            ? "bg-[#155E75]"
+                            : "border border-[#94A39B] bg-transparent"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm font-semibold">Male</span>
+                    </span>
+                    {gender === "male" && (
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
                   </button>
-                );
-              })}
+
+                  {/* Female Card */}
+                  <button
+                    type="button"
+                    aria-pressed={gender === "female"}
+                    onClick={() => handleToggleGender("female")}
+                    className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D174D] ${
+                      gender === "female"
+                        ? "border-[#F3CBD6] bg-[#FDF0F3] text-[#9D174D] ring-1 ring-[#9D174D]/20"
+                        : "border-[#E1E5DA] bg-white text-[#12241B] hover:border-[#C5CCC0] hover:bg-[#FAFAF6]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          gender === "female"
+                            ? "bg-[#9D174D]"
+                            : "border border-[#94A39B] bg-transparent"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm font-semibold">Female</span>
+                    </span>
+                    {gender === "female" && (
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </fieldset>
+
+              {/* Secondary Preference Toggle */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E1E5DA] bg-[#F7F8F3]/80 px-3.5 py-2.5">
+                <span
+                  id="looking-for-label"
+                  className="text-xs font-medium text-[#52645B]"
+                >
+                  Looking for
+                </span>
+
+                <div
+                  role="radiogroup"
+                  aria-labelledby="looking-for-label"
+                  className="inline-flex rounded-lg border border-[#E1E5DA] bg-[#EFEFE8] p-0.5"
+                >
+                  {PREFERENCE_OPTIONS.map((opt) => {
+                    const active = preference === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => onSelectPreference(opt.value)}
+                        className={`rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234] ${
+                          active
+                            ? "bg-white text-[#12241B] shadow-2xs"
+                            : "text-[#52645B] hover:text-[#12241B]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* Primary CTA (Always Enabled — Zero Required Inputs) */}
-          <button
-            type="submit"
-            className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/50 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A]"
-          >
-            <span>Start Chat</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+            {/* Primary CTA */}
+            <div className="mt-6">
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C5234] hover:bg-[#083C26] active:bg-[#062E1D] px-5 py-3.5 text-sm font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C5234] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+              >
+                <span>Start Chat</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-          {/* Privacy Guarantee Pill */}
-          <div className="mt-5 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-            <Lock
-              className="h-3.5 w-3.5 text-emerald-400/90 shrink-0"
+              <p className="mt-3 text-center text-xs text-[#52645B]">
+                {APP_CONFIG.privacyNote}
+              </p>
+            </div>
+          </form>
+
+          {/* Right Panel: Warm Deep-Emerald Campus Postcard Note */}
+          <aside className="lg:col-span-5 relative bg-gradient-to-br from-[#063220] via-[#0B4F32] to-[#0E5E3B] p-6 sm:p-8 text-white flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#0C5234]/20">
+            {/* Subtle corner dot motif */}
+            <svg
               aria-hidden="true"
-            />
-            <span>{APP_CONFIG.privacyNote}</span>
-          </div>
-        </form>
+              className="pointer-events-none absolute top-3 right-3 h-20 w-20 opacity-20"
+              viewBox="0 0 80 80"
+            >
+              <defs>
+                <pattern
+                  id="corner-dots"
+                  x="0"
+                  y="0"
+                  width="10"
+                  height="10"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <circle cx="2" cy="2" r="1.1" fill="#E2BC5B" />
+                </pattern>
+              </defs>
+              <rect width="80" height="80" fill="url(#corner-dots)" />
+            </svg>
 
-        {/* Minimal 18+ & Respectful Behavior Notice */}
-        <footer className="mt-4 px-2 text-center">
-          <p className="inline-flex items-start justify-center gap-1.5 text-[11px] leading-relaxed text-slate-500">
-            <ShieldCheck
-              className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-500"
-              aria-hidden="true"
-            />
-            <span>{APP_CONFIG.communityNotice}</span>
-          </p>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E2BC5B]">
+                Fulbarigate · Campus Tea Break
+              </p>
+              <h3 className="mt-2 font-serif text-2xl font-bold leading-snug text-white">
+                Five minutes between labs.
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-50/85">
+                Whether you&apos;re waiting on an assignment build or unwinding
+                in the halls, say hello to a random student on campus. Nothing
+                you write touches a database.
+              </p>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-white/15 space-y-1.5 text-xs text-emerald-100/85">
+              <p>· Press Esc twice anytime to skip to someone new</p>
+              <p>· Zero login, zero cookies, zero chat logs</p>
+            </div>
+          </aside>
+        </div>
+
+        {/* Quiet Footer Note */}
+        <footer className="mt-4 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#52645B]">
+          <p>{APP_CONFIG.communityNotice}</p>
         </footer>
       </div>
     </main>

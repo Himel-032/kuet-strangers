@@ -1,10 +1,16 @@
 export const APP_CONFIG = {
-  /** Change this single value to rebrand the entire app (e.g. "KUET Strangers"). */
-  brandName: "CampusStrangers",
-  subtitle: "Anonymous 1-on-1 campus text chat. Nothing saved.",
-  privacyNote: "No login. Messages vanish when you leave.",
+  /** Change this single value to rebrand the entire app. */
+  brandName: "KUET Strangers",
+  brandShort: "KUET",
+  subtitle: "Lighthearted, anonymous 1-on-1 campus chat.",
+  privacyNote: "No accounts, no cookies — chats vanish the moment you leave.",
   communityNotice:
-    "18+ university students only · Keep conversations respectful. Harassment, explicit content, or sharing personal details (doxxing) is strictly prohibited.",
+    "18+ campus community · Be decent to each other. Harassment or sharing personal info isn't welcome here.",
+  waitingLines: [
+    "Hanging out near the tea stall...",
+    "Checking across the halls...",
+    "Finding someone free between classes...",
+  ],
 } as const;
 
 export const CHAT_LIMITS = {
